@@ -1,0 +1,10 @@
+# Heavier, optional dependencies wired up as later milestones (week 2-4 of the
+# schedule). Kept out of requirements.txt so the core API can be installed and
+# run quickly without multi-GB downloads.
+
+# OCR for scanned / image-based documents (backend/ocr)
+easyocr==1.7.*
+
+# Local open-weight LLM client for easy-korean / action-step generation
+# (backend/simplifier) -- talks to a locally running Ollama server.
+ollama==0.3.*

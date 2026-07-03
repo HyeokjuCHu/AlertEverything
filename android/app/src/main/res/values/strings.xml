@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">모두알림</string>
+    <string name="tagline">어려운 재난문자와 복지 공고를 쉬운 알림으로 바꿔드립니다</string>
+
+    <string name="step_1">1. 앱을 설치합니다.</string>
+    <string name="step_2">2. 알림 접근 권한을 한 번만 허용합니다.</string>
+    <string name="step_3">3. 재난문자나 정부 문자 알림이 오면</string>
+    <string name="step_4">4. 모두알림이 내용을 감지해서</string>
+    <string name="step_5">5. 쉬운 설명을 새 알림으로 보여드립니다.</string>
+
+    <string name="permission_granted">알림 접근 권한: 허용됨</string>
+    <string name="permission_not_granted">알림 접근 권한: 허용 필요</string>
+    <string name="grant_permission">권한 설정으로 이동</string>
+
+    <string name="server_url_label">분석 서버 주소</string>
+    <string name="save_server_url">저장</string>
+
+    <string name="send_test_alert">테스트 알림 분석해보기</string>
+    <string name="history_title">최근 감지된 알림</string>
+    <string name="empty_history">아직 감지된 알림이 없습니다.</string>
+
+    <string name="large_text_mode">큰 글씨 모드</string>
+    <string name="read_aloud">음성으로 읽어주기</string>
+    <string name="show_source">원문 근거 보기</string>
+    <string name="validation_warning_title">검증 경고</string>
+</resources>

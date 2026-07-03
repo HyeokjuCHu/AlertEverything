@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+
+# Claude Code local settings (user/machine specific)
+.claude/settings.local.json
+
+# IDE
+.vscode/
+.idea/
+
+# Android
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/*.iml
+android/app/*.iml
+android/captures/
+android/.cxx/
+*.apk
+*.aab
+
+# Data (large / private datasets kept out of git by default)
+datasets/raw/*
+!datasets/raw/.gitkeep
+*.db
+*.sqlite3
+
+# Models (local model weights, not committed)
+backend/models/weights/
+
+# Logs
+*.log
