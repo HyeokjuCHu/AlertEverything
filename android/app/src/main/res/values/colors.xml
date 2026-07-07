@@ -1,10 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Brand -->
     <color name="brand_blue">#2563EB</color>
-    <color name="brand_blue_dark">#1D4ED8</color>
+    <color name="brand_blue_dark">#1E40AF</color>
+    <color name="brand_blue_light">#DBEAFE</color>
+
+    <!-- Surfaces -->
+    <color name="background">#F4F6FA</color>
     <color name="surface">#FFFFFF</color>
-    <color name="background">#F8FAFC</color>
+    <color name="surface_stroke">#E2E8F0</color>
+
+    <!-- Text -->
     <color name="on_background">#0F172A</color>
+    <color name="text_secondary">#64748B</color>
+
+    <!-- Status -->
+    <color name="success">#16A34A</color>
+    <color name="success_bg">#DCFCE7</color>
     <color name="warning_bg">#FEF3C7</color>
     <color name="warning_text">#92400E</color>
+    <color name="danger">#DC2626</color>
+    <color name="danger_bg">#FEE2E2</color>
+
+    <!-- Document type badges -->
+    <color name="badge_disaster_bg">#FEE2E2</color>
+    <color name="badge_disaster_text">#B91C1C</color>
+    <color name="badge_welfare_bg">#DCFCE7</color>
+    <color name="badge_welfare_text">#15803D</color>
+    <color name="badge_generic_bg">#DBEAFE</color>
+    <color name="badge_generic_text">#1E40AF</color>
 </resources>

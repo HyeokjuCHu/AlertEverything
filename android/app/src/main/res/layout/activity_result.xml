@@ -1,25 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="32dp">
 
         <TextView
             android:id="@+id/documentTypeBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/badge_background"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="6dp"
-            android:textColor="@color/brand_blue_dark"
+            android:background="@drawable/bg_badge"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="7dp"
+            android:textSize="15sp"
             android:textStyle="bold"
             tools:text="복지 공고" />
 
@@ -27,73 +31,152 @@
             android:id="@+id/summaryText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:textColor="@color/on_background"
-            android:textSize="20sp"
-            tools:text="요약 문장" />
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:lineSpacingExtra="6dp"
+            tools:text="만 19세 이상 34세 이하 미취업 청년에게 안내하는 복지 공고입니다." />
 
-        <Button
-            android:id="@+id/largeTextToggle"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/large_text_mode" />
-
-        <Button
-            android:id="@+id/readAloudButton"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/read_aloud" />
-
-        <TextView
-            android:id="@+id/warningBanner"
+        <!-- Accessibility actions -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@color/warning_bg"
-            android:padding="12dp"
-            android:textColor="@color/warning_text"
-            android:visibility="gone"
-            tools:text="검증 경고: 날짜가 원문과 다릅니다." />
+            android:orientation="horizontal">
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/largeTextToggle"
+                style="@style/Widget.ModuAlert.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/large_text_mode"
+                app:icon="@drawable/ic_text_increase"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconTint="@color/brand_blue_dark" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/readAloudButton"
+                style="@style/Widget.ModuAlert.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="@string/read_aloud"
+                app:icon="@drawable/ic_volume"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconTint="@color/brand_blue_dark" />
+        </LinearLayout>
+
+        <!-- Validation warning -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/warningCard"
+            style="@style/Widget.ModuAlert.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/warning_bg"
+            app:strokeColor="@color/warning_text"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/validation_warning_title"
+                    android:textColor="@color/warning_text"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/warningBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/warning_text"
+                    android:textSize="16sp"
+                    tools:text="변환된 마감일이 원문의 날짜와 일치하지 않습니다." />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Actions card -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/actionsCard"
+            style="@style/Widget.ModuAlert.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/actions_title"
+                    android:textAppearance="@style/TextAppearance.ModuAlert.Title" />
+
+                <LinearLayout
+                    android:id="@+id/actionsContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Extracted fields (dynamic cards) -->
         <LinearLayout
             android:id="@+id/fieldsContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="8dp"
             android:orientation="vertical" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="지금 해야 할 일"
-            android:textColor="@color/on_background"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/actionsText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/on_background"
-            android:textSize="18sp"
-            tools:text="1. 확인하세요.\n2. 준비하세요." />
-
-        <TextView
-            android:id="@+id/sourceText"
+        <!-- Source -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ModuAlert.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:background="@drawable/badge_background"
-            android:padding="12dp"
-            android:textColor="@color/on_background"
-            android:textSize="14sp"
-            tools:text="원문: ..." />
+            app:cardBackgroundColor="#EEF2F7">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/source_title"
+                    android:textAppearance="@style/TextAppearance.ModuAlert.Caption"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sourceText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="15sp"
+                    android:lineSpacingExtra="3dp"
+                    tools:text="[재난문자] 오늘 오후 폭염특보가 발효되었습니다..." />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
 </ScrollView>

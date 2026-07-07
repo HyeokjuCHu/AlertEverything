@@ -1,6 +1,7 @@
 package com.ieum.modualert
 
 import android.app.AlertDialog
+import android.graphics.Typeface
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.Gravity
@@ -8,6 +9,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.card.MaterialCardView
 import org.json.JSONObject
 import java.util.Locale
 
@@ -17,11 +19,12 @@ class ResultActivity : AppCompatActivity() {
     private var largeText = false
 
     private lateinit var summaryText: TextView
-    private lateinit var actionsText: TextView
     private lateinit var sourceTextView: TextView
-    private lateinit var warningBanner: TextView
     private lateinit var documentTypeBadge: TextView
     private lateinit var fieldsContainer: LinearLayout
+    private lateinit var actionsContainer: LinearLayout
+
+    private val scalableTexts = mutableListOf<Pair<TextView, Float>>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,21 +40,20 @@ class ResultActivity : AppCompatActivity() {
 
         documentTypeBadge = findViewById(R.id.documentTypeBadge)
         summaryText = findViewById(R.id.summaryText)
-        actionsText = findViewById(R.id.actionsText)
         sourceTextView = findViewById(R.id.sourceText)
-        warningBanner = findViewById(R.id.warningBanner)
         fieldsContainer = findViewById(R.id.fieldsContainer)
+        actionsContainer = findViewById(R.id.actionsContainer)
 
         documentTypeBadge.text = result.documentType
+        styleBadge(result.documentType)
         summaryText.text = result.summary
-        actionsText.text = result.actions.mapIndexed { i, a -> "${i + 1}. $a" }.joinToString("\n")
-        sourceTextView.text = "원문\n$sourceText"
+        sourceTextView.text = sourceText
 
-        if (result.validation.status == "warning") {
-            warningBanner.visibility = android.view.View.VISIBLE
-            warningBanner.text = "검증 경고\n" +
-                result.validation.warnings.joinToString("\n") { "- ${it.message}" }
-        }
+        registerScalable(summaryText, 22f)
+        registerScalable(sourceTextView, 15f)
+
+        renderWarnings()
+        renderActions()
 
         addFieldCard("대상", result.target)
         addFieldCard("기한", result.deadline)
@@ -59,7 +61,13 @@ class ResultActivity : AppCompatActivity() {
         addFieldCard("금액", result.money)
         addFieldCard("연락처", result.contact)
         if (result.requiredDocuments.isNotEmpty()) {
-            addSimpleCard("준비물 / 제출 서류", result.requiredDocuments.joinToString("\n") { "- $it" })
+            addFieldCard(
+                "준비물 / 제출 서류",
+                ExtractedField(
+                    text = result.requiredDocuments.joinToString("\n") { "• $it" },
+                    source = null,
+                ),
+            )
         }
 
         tts = TextToSpeech(this) { status ->
@@ -76,78 +84,139 @@ class ResultActivity : AppCompatActivity() {
         }
     }
 
-    private fun addFieldCard(label: String, field: ExtractedField?) {
-        if (field == null) return
-        addSimpleCard(label, field.text, field.source?.let { source ->
-            buildString {
-                if (source.page != null) append("${source.page}페이지\n")
-                append(source.text)
-            }
-        })
+    private fun styleBadge(documentType: String) {
+        val (bg, fg) = when {
+            documentType.contains("재난") -> R.color.badge_disaster_bg to R.color.badge_disaster_text
+            documentType.contains("복지") -> R.color.badge_welfare_bg to R.color.badge_welfare_text
+            else -> R.color.badge_generic_bg to R.color.badge_generic_text
+        }
+        documentTypeBadge.background.setTint(getColor(bg))
+        documentTypeBadge.setTextColor(getColor(fg))
     }
 
-    private fun addSimpleCard(label: String, value: String, sourceDetail: String? = null) {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(24, 20, 24, 20)
-            setBackgroundResource(R.drawable.badge_background)
+    private fun renderWarnings() {
+        if (result.validation.status != "warning") return
+        findViewById<MaterialCardView>(R.id.warningCard).visibility = android.view.View.VISIBLE
+        val body = findViewById<TextView>(R.id.warningBody)
+        body.text = result.validation.warnings.joinToString("\n") { "• ${it.message}" }
+        registerScalable(body, 16f)
+    }
+
+    private fun renderActions() {
+        result.actions.forEachIndexed { index, action ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(14), 0, 0)
+            }
+            val number = TextView(this).apply {
+                text = (index + 1).toString()
+                setTextColor(getColor(android.R.color.white))
+                textSize = 16f
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                setBackgroundResource(R.drawable.bg_step_number)
+                layoutParams = LinearLayout.LayoutParams(dp(34), dp(34))
+            }
+            val label = TextView(this).apply {
+                text = action
+                textSize = 17f
+                setTextColor(getColor(R.color.on_background))
+                setPadding(dp(12), 0, 0, 0)
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f,
+                )
+            }
+            registerScalable(label, 17f)
+            row.addView(number)
+            row.addView(label)
+            actionsContainer.addView(row)
+        }
+        if (result.actions.isEmpty()) {
+            findViewById<MaterialCardView>(R.id.actionsCard).visibility = android.view.View.GONE
+        }
+    }
+
+    private fun addFieldCard(label: String, field: ExtractedField?) {
+        if (field == null) return
+
+        val card = MaterialCardView(this).apply {
+            radius = dp(20).toFloat()
+            cardElevation = 0f
+            strokeColor = getColor(R.color.surface_stroke)
+            strokeWidth = dp(1)
+            setCardBackgroundColor(getColor(R.color.surface))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = 16 }
+            ).apply { topMargin = dp(12) }
         }
+
+        val inner = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+        }
+
         val labelView = TextView(this).apply {
             text = label
-            setTextColor(getColor(R.color.brand_blue_dark))
-            textSize = 14f
+            setTextColor(getColor(R.color.text_secondary))
+            textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD
         }
         val valueView = TextView(this).apply {
-            text = value
+            text = field.text
             setTextColor(getColor(R.color.on_background))
-            textSize = 18f
-            setPadding(0, 8, 0, 0)
+            textSize = 19f
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(0, dp(6), 0, 0)
         }
-        card.addView(labelView)
-        card.addView(valueView)
+        registerScalable(valueView, 19f)
+        inner.addView(labelView)
+        inner.addView(valueView)
 
-        if (sourceDetail != null) {
+        val source = field.source
+        if (source != null) {
+            val sourceDetail = buildString {
+                if (source.page != null) append("${source.page}페이지\n\n")
+                append(source.text)
+            }
             val sourceButton = Button(this, null, android.R.attr.borderlessButtonStyle).apply {
                 text = getString(R.string.show_source)
-                gravity = Gravity.START
-                setPadding(0, 8, 0, 0)
+                textSize = 15f
+                setTextColor(getColor(R.color.brand_blue_dark))
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                setPadding(0, dp(4), 0, 0)
+                minHeight = dp(40)
                 setOnClickListener {
                     AlertDialog.Builder(this@ResultActivity)
-                        .setTitle("$label - 원문 근거")
+                        .setTitle("$label — 원문 근거")
                         .setMessage(sourceDetail)
                         .setPositiveButton("닫기", null)
                         .show()
                 }
             }
-            card.addView(sourceButton)
+            inner.addView(sourceButton)
         }
 
+        card.addView(inner)
         fieldsContainer.addView(card)
     }
 
+    private fun registerScalable(view: TextView, baseSize: Float) {
+        scalableTexts.add(view to baseSize)
+    }
+
     private fun applyTextScale() {
-        val scale = if (largeText) 1.4f else 1f
-        summaryText.textSize = 20f * scale
-        actionsText.textSize = 18f * scale
-        sourceTextView.textSize = 14f * scale
-        for (i in 0 until fieldsContainer.childCount) {
-            val card = fieldsContainer.getChildAt(i) as? LinearLayout ?: continue
-            for (j in 0 until card.childCount) {
-                val view = card.getChildAt(j)
-                if (view is TextView && view.textSize > 0) {
-                    view.textSize = if (view.currentTextColor == getColor(R.color.brand_blue_dark)) {
-                        14f * scale
-                    } else {
-                        18f * scale
-                    }
-                }
-            }
+        val scale = if (largeText) 1.35f else 1f
+        for ((view, base) in scalableTexts) {
+            view.textSize = base * scale
         }
     }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
         tts?.stop()

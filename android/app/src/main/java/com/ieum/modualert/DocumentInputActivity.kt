@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -23,6 +24,7 @@ class DocumentInputActivity : AppCompatActivity() {
     private lateinit var textInput: EditText
     private lateinit var selectedFileName: TextView
     private lateinit var analyzeButton: Button
+    private lateinit var progressBar: LinearProgressIndicator
     private var selectedPdfUri: Uri? = null
 
     private val pickPdf = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -40,6 +42,7 @@ class DocumentInputActivity : AppCompatActivity() {
         textInput = findViewById(R.id.documentTextInput)
         selectedFileName = findViewById(R.id.selectedFileName)
         analyzeButton = findViewById(R.id.analyzeButton)
+        progressBar = findViewById(R.id.progressBar)
 
         findViewById<Button>(R.id.attachPdfButton).setOnClickListener {
             pickPdf.launch(arrayOf("application/pdf"))
@@ -66,6 +69,7 @@ class DocumentInputActivity : AppCompatActivity() {
 
         analyzeButton.isEnabled = false
         analyzeButton.text = getString(R.string.analyzing)
+        progressBar.visibility = android.view.View.VISIBLE
 
         lifecycleScope.launch {
             try {
@@ -96,6 +100,7 @@ class DocumentInputActivity : AppCompatActivity() {
             } finally {
                 analyzeButton.isEnabled = true
                 analyzeButton.text = getString(R.string.analyze_now)
+                progressBar.visibility = android.view.View.GONE
             }
         }
     }

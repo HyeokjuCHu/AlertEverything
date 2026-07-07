@@ -1,67 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="28dp"
+        android:paddingBottom="32dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/document_input_title"
-            android:textColor="@color/on_background"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.ModuAlert.Headline"
+            android:textSize="26sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:text="@string/document_input_subtitle"
-            android:textColor="@color/on_background"
-            android:textSize="15sp" />
+            android:textAppearance="@style/TextAppearance.ModuAlert.Body"
+            android:textColor="@color/text_secondary" />
 
         <EditText
             android:id="@+id/documentTextInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/badge_background"
+            android:layout_marginTop="20dp"
+            android:autofillHints=""
+            android:background="@drawable/bg_input_field"
             android:gravity="top|start"
             android:hint="@string/document_input_hint"
             android:inputType="textMultiLine"
-            android:minLines="6"
-            android:padding="16dp"
-            android:autofillHints="" />
+            android:minLines="7"
+            android:padding="18dp"
+            android:textColorHint="@color/text_secondary"
+            android:textSize="17sp" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/attachPdfButton"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Widget.ModuAlert.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/attach_pdf" />
+            android:layout_marginTop="14dp"
+            android:text="@string/attach_pdf"
+            app:icon="@drawable/ic_attach"
+            app:iconGravity="textStart"
+            app:iconPadding="8dp"
+            app:iconTint="@color/brand_blue_dark" />
 
         <TextView
             android:id="@+id/selectedFileName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_badge"
+            android:drawablePadding="6dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp"
+            android:textColor="@color/brand_blue_dark"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="sample.pdf"
+            tools:visibility="visible" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/analyzeButton"
+            style="@style/Widget.ModuAlert.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/brand_blue_dark"
-            android:visibility="gone" />
+            android:layout_marginTop="20dp"
+            android:paddingVertical="18dp"
+            android:text="@string/analyze_now" />
 
-        <Button
-            android:id="@+id/analyzeButton"
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progressBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/analyze_now" />
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/brand_blue"
+            app:trackColor="@color/brand_blue_light"
+            app:trackCornerRadius="4dp"
+            tools:visibility="visible" />
 
     </LinearLayout>
 </ScrollView>

@@ -1,35 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">모두알림</string>
-    <string name="tagline">어려운 재난문자와 복지 공고를 쉬운 알림으로 바꿔드립니다</string>
+    <string name="tagline">어려운 재난문자와 복지 공고,\n쉬운 말로 다시 알려드려요</string>
 
-    <string name="step_1">1. 앱을 설치합니다.</string>
-    <string name="step_2">2. 알림 접근 권한을 한 번만 허용합니다.</string>
-    <string name="step_3">3. 재난문자나 정부 문자 알림이 오면</string>
-    <string name="step_4">4. 모두알림이 내용을 감지해서</string>
-    <string name="step_5">5. 쉬운 설명을 새 알림으로 보여드립니다.</string>
+    <string name="how_it_works_title">모두알림은 이렇게 작동해요</string>
+    <string name="step_1">알림 접근 권한을 한 번만 허용해 주세요</string>
+    <string name="step_2">재난문자나 복지 안내 알림이 오면</string>
+    <string name="step_3">모두알림이 내용을 읽고 정리해서</string>
+    <string name="step_4">쉬운 설명을 새 알림으로 보내드려요</string>
 
-    <string name="permission_granted">알림 접근 권한: 허용됨</string>
-    <string name="permission_not_granted">알림 접근 권한: 허용 필요</string>
-    <string name="grant_permission">권한 설정으로 이동</string>
+    <string name="permission_card_title">알림 접근 권한</string>
+    <string name="permission_granted">허용되어 있어요. 알림이 오면 자동으로 알려드려요.</string>
+    <string name="permission_not_granted">아직 허용되지 않았어요. 버튼을 눌러 허용해 주세요.</string>
+    <string name="grant_permission">권한 허용하러 가기</string>
 
     <string name="server_url_label">분석 서버 주소</string>
     <string name="save_server_url">저장</string>
+    <string name="dev_settings">개발자 설정</string>
 
-    <string name="send_test_alert">테스트 알림 분석해보기</string>
-    <string name="history_title">최근 감지된 알림</string>
-    <string name="empty_history">아직 감지된 알림이 없습니다.</string>
+    <string name="send_test_alert">테스트 알림 받아보기</string>
+    <string name="open_document_input">공문 직접 넣어보기</string>
 
-    <string name="large_text_mode">큰 글씨 모드</string>
-    <string name="read_aloud">음성으로 읽어주기</string>
+    <string name="history_title">최근 확인한 안내</string>
+    <string name="empty_history">아직 확인한 안내가 없어요.\n알림이 오거나 공문을 넣으면 여기에 쌓여요.</string>
+
+    <string name="large_text_mode">큰 글씨</string>
+    <string name="read_aloud">음성으로 듣기</string>
     <string name="show_source">원문 근거 보기</string>
-    <string name="validation_warning_title">검증 경고</string>
+    <string name="hide_source">원문 근거 닫기</string>
+    <string name="validation_warning_title">확인이 필요해요</string>
+    <string name="actions_title">지금 해야 할 일</string>
+    <string name="source_title">받은 원문</string>
 
-    <string name="open_document_input">공문 넣어서 확인하기</string>
-    <string name="document_input_title">공문 넣어서 확인하기</string>
-    <string name="document_input_subtitle">받은 안내문 내용을 붙여넣거나, PDF 파일을 첨부하세요.</string>
-    <string name="document_input_hint">예: 복지 공고, 재난문자, 학교/병원 안내문 내용</string>
-    <string name="attach_pdf">PDF 파일 첨부</string>
-    <string name="analyze_now">분석하기</string>
-    <string name="analyzing">분석 중...</string>
+    <string name="document_input_title">공문 직접 넣어보기</string>
+    <string name="document_input_subtitle">받은 안내문을 붙여넣거나 PDF 파일을 올려주세요.\n쉬운 말로 정리해 드려요.</string>
+    <string name="document_input_hint">여기에 안내문 내용을 붙여넣으세요</string>
+    <string name="attach_pdf">PDF 파일 올리기</string>
+    <string name="analyze_now">쉬운 말로 바꾸기</string>
+    <string name="analyzing">읽고 있어요…</string>
 </resources>
