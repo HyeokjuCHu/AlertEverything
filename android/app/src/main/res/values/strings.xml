@@ -24,4 +24,12 @@
     <string name="read_aloud">음성으로 읽어주기</string>
     <string name="show_source">원문 근거 보기</string>
     <string name="validation_warning_title">검증 경고</string>
+
+    <string name="open_document_input">공문 넣어서 확인하기</string>
+    <string name="document_input_title">공문 넣어서 확인하기</string>
+    <string name="document_input_subtitle">받은 안내문 내용을 붙여넣거나, PDF 파일을 첨부하세요.</string>
+    <string name="document_input_hint">예: 복지 공고, 재난문자, 학교/병원 안내문 내용</string>
+    <string name="attach_pdf">PDF 파일 첨부</string>
+    <string name="analyze_now">분석하기</string>
+    <string name="analyzing">분석 중...</string>
 </resources>

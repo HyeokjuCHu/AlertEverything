@@ -4,6 +4,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -20,6 +21,7 @@ object ApiClient {
         .build()
 
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
+    private val pdfMediaType = "application/pdf".toMediaType()
 
     /** Calls POST {baseUrl}/api/analyze/text (backend/api/main.py) and returns the raw JSON body. */
     suspend fun analyzeText(baseUrl: String, text: String): String {
@@ -28,7 +30,23 @@ object ApiClient {
             .url("${baseUrl.trimEnd('/')}/api/analyze/text")
             .post(body)
             .build()
+        return execute(request)
+    }
 
+    /** Calls POST {baseUrl}/api/analyze/pdf (backend/api/main.py) and returns the raw JSON body. */
+    suspend fun analyzePdf(baseUrl: String, pdfBytes: ByteArray, filename: String): String {
+        val body = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("file", filename, pdfBytes.toRequestBody(pdfMediaType))
+            .build()
+        val request = Request.Builder()
+            .url("${baseUrl.trimEnd('/')}/api/analyze/pdf")
+            .post(body)
+            .build()
+        return execute(request)
+    }
+
+    private suspend fun execute(request: Request): String {
         return suspendCancellableCoroutine { continuation ->
             val call = client.newCall(request)
             continuation.invokeOnCancellation { call.cancel() }

@@ -53,6 +53,10 @@ class MainActivity : AppCompatActivity() {
 
         testAlertButton.setOnClickListener { runTestAlert() }
 
+        findViewById<Button>(R.id.openDocumentInputButton).setOnClickListener {
+            startActivity(Intent(this, DocumentInputActivity::class.java))
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
