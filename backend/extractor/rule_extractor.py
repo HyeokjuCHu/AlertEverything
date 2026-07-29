@@ -31,7 +31,11 @@ DOCUMENT_ITEM_RE = re.compile(r"[가-힣]{2,10}(?:증|본|서|서류|확인서)"
 EMPLOYMENT_KEYWORDS = ("미취업", "구직", "실업")
 RESIDENCY_KEYWORDS = ("주민등록", "거주")
 
-DISASTER_KEYWORDS = ("재난", "재난문자", "행동요령", "대피", "호우", "폭염", "산불", "지진")
+DISASTER_KEYWORDS = (
+    "재난", "재난문자", "행동요령", "대피", "호우", "폭염", "산불", "지진",
+    "열대야", "태풍", "강풍", "한파", "화재위험", "건조주의보", "건조경보",
+    "미세먼지", "실종경보", "안전안내",
+)
 WELFARE_KEYWORDS = ("지원", "공고", "신청", "대상자", "선정")
 
 
@@ -164,15 +168,26 @@ def generate_actions(
     documents: list[str],
     deadline: str | None,
     location: str | None,
+    disaster_actions: list[str] | None = None,
 ) -> list[str]:
     actions: list[str] = []
+    if disaster_actions:
+        actions.extend(disaster_actions)
     if has_target:
         actions.append("자신의 나이가 지원 대상에 포함되는지 확인하세요.")
     if has_residency:
         actions.append("주민등록 주소를 확인하세요.")
     if has_employment:
         actions.append("현재 취업 상태를 확인하세요.")
-    actions.append("필요한 서류를 준비하세요." if documents else "안내문에 필요한 준비물이 있는지 확인하세요.")
+
+    # Skip the generic welfare-style prep action for a pure disaster alert
+    # (no target/residency/employment/documents) -- "준비물을 확인하세요" makes
+    # no sense for a heatwave warning. Keep it whenever there's welfare context,
+    # or when there are no disaster actions at all (fully generic fallback).
+    is_welfare_context = has_target or has_residency or has_employment or bool(documents)
+    if is_welfare_context or not disaster_actions:
+        actions.append("필요한 서류를 준비하세요." if documents else "안내문에 필요한 준비물이 있는지 확인하세요.")
+
     if location:
         actions.append(f"{location}에서 신청하세요." if not deadline else f"{deadline} {location}에서 신청하세요.")
     elif deadline:
@@ -180,7 +195,13 @@ def generate_actions(
     return actions
 
 
-def build_summary(document_type: str, target_text: str | None) -> str:
+def build_summary(
+    document_type: str,
+    target_text: str | None,
+    disaster_descriptions: list[str] | None = None,
+) -> str:
+    if disaster_descriptions:
+        return " ".join(disaster_descriptions[:2])
     if target_text:
         return f"{target_text}에게 안내하는 {document_type}입니다."
     return f"{document_type} 내용을 분석했습니다."

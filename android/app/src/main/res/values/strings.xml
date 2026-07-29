@@ -14,6 +14,9 @@
     <string name="permission_not_granted">아직 허용되지 않았어요. 버튼을 눌러 허용해 주세요.</string>
     <string name="grant_permission">권한 허용하러 가기</string>
 
+    <string name="auto_read_aloud_title">알림 오면 자동으로 읽어주기</string>
+    <string name="auto_read_aloud_subtitle">화면을 안 봐도 음성으로 바로 알려드려요</string>
+
     <string name="server_url_label">분석 서버 주소</string>
     <string name="save_server_url">저장</string>
     <string name="dev_settings">개발자 설정</string>

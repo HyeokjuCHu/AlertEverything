@@ -32,10 +32,18 @@ object AlertProcessor {
             val result = AnalyzeResult.fromJson(JSONObject(rawJson))
             HistoryStore.add(context, sourceText, resultJson = rawJson)
             NotificationHelper.postSimplifiedAlert(context, sourceText, rawJson, result)
+            if (Prefs.isAutoReadAloudEnabled(context)) {
+                VoiceReader.speak(context, spokenText(result))
+            }
             Result.success(result)
         } catch (e: Exception) {
             Log.w(TAG, "분석 실패: ${e.message}", e)
             Result.failure(e)
         }
+    }
+
+    /** Same content a person would want read aloud without looking at the screen: what it's about, then what to do. */
+    fun spokenText(result: AnalyzeResult): String {
+        return (listOf(result.summary) + result.actions).joinToString(". ")
     }
 }

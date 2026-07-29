@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -34,8 +35,8 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     private val sampleAlertText =
-        "[재난문자] 오늘 오후 폭염특보가 발효되었습니다. 야외활동을 자제하여 주시기 바랍니다. " +
-            "만 65세 이상 어르신 대상 무더위 쉼터 이용을 안내하며, 8월 20일까지 운영합니다."
+        "[안전안내문자] 오늘 낮 최고기온 35도로 폭염특보가 발효되었습니다. 밤사이 열대야가 " +
+            "이어지고, 건조한 날씨로 화재위험경보가 발령되었으니 불씨 관리에 유의하시기 바랍니다."
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +58,13 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.saveServerUrlButton).setOnClickListener {
             Prefs.setServerUrl(this, serverUrlInput.text.toString())
             Toast.makeText(this, "서버 주소를 저장했습니다.", Toast.LENGTH_SHORT).show()
+        }
+
+        findViewById<MaterialSwitch>(R.id.autoReadAloudSwitch).apply {
+            isChecked = Prefs.isAutoReadAloudEnabled(this@MainActivity)
+            setOnCheckedChangeListener { _, checked ->
+                Prefs.setAutoReadAloudEnabled(this@MainActivity, checked)
+            }
         }
 
         testAlertButton.setOnClickListener { runTestAlert() }
@@ -81,6 +89,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         NotificationHelper.ensureChannel(this)
+        VoiceReader.warmUp(this)
     }
 
     override fun onResume() {

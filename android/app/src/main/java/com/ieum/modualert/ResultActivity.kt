@@ -3,7 +3,6 @@ package com.ieum.modualert
 import android.app.AlertDialog
 import android.graphics.Typeface
 import android.os.Bundle
-import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
@@ -11,11 +10,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.card.MaterialCardView
 import org.json.JSONObject
-import java.util.Locale
 
 class ResultActivity : AppCompatActivity() {
     private lateinit var result: AnalyzeResult
-    private var tts: TextToSpeech? = null
     private var largeText = false
 
     private lateinit var summaryText: TextView
@@ -70,17 +67,12 @@ class ResultActivity : AppCompatActivity() {
             )
         }
 
-        tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) tts?.language = Locale.KOREAN
-        }
-
         findViewById<Button>(R.id.largeTextToggle).setOnClickListener {
             largeText = !largeText
             applyTextScale()
         }
         findViewById<Button>(R.id.readAloudButton).setOnClickListener {
-            val toSpeak = (listOf(result.summary) + result.actions).joinToString(". ")
-            tts?.speak(toSpeak, TextToSpeech.QUEUE_FLUSH, null, "modu_alert_tts")
+            VoiceReader.speak(this, AlertProcessor.spokenText(result), flush = true)
         }
     }
 
@@ -217,12 +209,6 @@ class ResultActivity : AppCompatActivity() {
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
-
-    override fun onDestroy() {
-        tts?.stop()
-        tts?.shutdown()
-        super.onDestroy()
-    }
 
     companion object {
         const val EXTRA_RESULT_JSON = "extra_result_json"

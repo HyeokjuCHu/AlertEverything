@@ -8,7 +8,7 @@ from __future__ import annotations
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from extractor import rule_extractor
+from extractor import disaster_glossary, rule_extractor
 from parser.document import Document, parse_pdf, parse_text
 from schemas.models import (
     AnalyzeResult,
@@ -58,6 +58,12 @@ def analyze_document(document: Document) -> AnalyzeResult:
     has_residency = any(k in full_text for k in rule_extractor.RESIDENCY_KEYWORDS)
     has_employment = any(k in full_text for k in rule_extractor.EMPLOYMENT_KEYWORDS)
 
+    disaster_matches = (
+        disaster_glossary.match_disaster_terms(full_text)
+        if document_type == "재난 안내문"
+        else []
+    )
+
     actions = rule_extractor.generate_actions(
         has_target=target is not None,
         has_residency=has_residency,
@@ -65,9 +71,14 @@ def analyze_document(document: Document) -> AnalyzeResult:
         documents=documents,
         deadline=deadline[0] if deadline else None,
         location=location[0] if location else None,
+        disaster_actions=[m.action for m in disaster_matches] or None,
     )
 
-    summary = rule_extractor.build_summary(document_type, target[0] if target else None)
+    summary = rule_extractor.build_summary(
+        document_type,
+        target[0] if target else None,
+        disaster_descriptions=[m.description for m in disaster_matches] or None,
+    )
 
     validation_input: dict[str, tuple[str, str] | None] = {}
     for name, pair in (

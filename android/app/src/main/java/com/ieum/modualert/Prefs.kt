@@ -11,6 +11,7 @@ object Prefs {
     private const val FILE = "modualert_prefs"
     private const val KEY_SERVER_URL = "server_url"
     private const val DEFAULT_SERVER_URL = "http://10.0.2.2:8000"
+    private const val KEY_AUTO_READ_ALOUD = "auto_read_aloud"
 
     fun getServerUrl(context: Context): String {
         val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -21,6 +22,19 @@ object Prefs {
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_SERVER_URL, url.trim())
+            .apply()
+    }
+
+    /** Whether captured alerts should be read aloud automatically (default on -- this is the point of the app for elderly users who won't tap into the app). */
+    fun isAutoReadAloudEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .getBoolean(KEY_AUTO_READ_ALOUD, true)
+    }
+
+    fun setAutoReadAloudEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_AUTO_READ_ALOUD, enabled)
             .apply()
     }
 }
