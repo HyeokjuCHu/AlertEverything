@@ -2,8 +2,8 @@
 network in tests -- these mock the HTTP call so CI doesn't need a real
 GROQ_API_KEY, and pin the fallback/override/fact-check wiring in api/main.py.
 """
-import os
-from unittest.mock import patch
+import json
+from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
 
@@ -11,6 +11,15 @@ from api.main import app
 from simplifier import groq_client
 
 client = TestClient(app)
+
+
+def _fake_groq_response(summary: str, actions: list[str]) -> MagicMock:
+    response = MagicMock()
+    response.raise_for_status.return_value = None
+    response.json.return_value = {
+        "choices": [{"message": {"content": json.dumps({"summary": summary, "actions": actions})}}]
+    }
+    return response
 
 
 def test_simplify_with_groq_returns_none_without_api_key(monkeypatch):
@@ -40,6 +49,30 @@ def test_analyze_text_uses_ai_summary_when_available(monkeypatch):
     assert body["summary"] == fake_result["summary"]
     assert body["actions"] == fake_result["actions"]
     assert body["validation"]["status"] == "passed"
+
+
+def test_simplify_with_groq_rejects_stray_foreign_word(monkeypatch):
+    # Observed against the real API: Llama 3.3 occasionally leaks a Vietnamese
+    # word into an otherwise-Korean sentence ("높은 곳으로 ngay 대피하세요"). A
+    # garbled/foreign-mixed alert is worse than falling back to the rule-based
+    # path, so this must be treated as a failed generation, not returned as-is.
+    monkeypatch.setenv("GROQ_API_KEY", "fake-key-for-test")
+    with patch("httpx.post", return_value=_fake_groq_response(
+        "동해안에 지진해일이 올 수 있습니다.",
+        ["높은 곳으로 ngay 대피하세요."],
+    )):
+        assert groq_client.simplify_with_groq("아무 텍스트") is None
+
+
+def test_simplify_with_groq_allows_common_unit_abbreviations(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "fake-key-for-test")
+    with patch("httpx.post", return_value=_fake_groq_response(
+        "시속 80km로 강한 바람이 붑니다.",
+        ["창문을 닫으세요."],
+    )):
+        result = groq_client.simplify_with_groq("아무 텍스트")
+    assert result is not None
+    assert "80km" in result["summary"]
 
 
 def test_analyze_text_flags_ai_summary_with_hallucinated_number(monkeypatch):

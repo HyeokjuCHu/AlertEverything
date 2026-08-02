@@ -14,11 +14,20 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 import httpx
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_MODEL = "llama-3.3-70b-versatile"
+
+# Llama 3.3 via Groq occasionally leaks a stray non-Korean token into an
+# otherwise-Korean sentence (observed repeatedly: "높은 곳으로 ngay 대피하세요").
+# Rather than trying to patch the sentence, treat it as a failed generation --
+# a garbled/foreign-mixed alert is worse than falling back to the rule-based
+# path. A short allowlist keeps legitimate unit abbreviations from tripping this.
+_STRAY_WORD_RE = re.compile(r"(?<![0-9A-Za-z°])[a-z]{3,}(?![0-9A-Za-z])")
+_ALLOWED_LATIN_WORDS = {"km", "kg", "mm", "cm", "pdf", "tv", "sns", "cctv", "ai", "gps", "ktx"}
 
 SYSTEM_PROMPT = (
     "당신은 재난문자·정부 안내문을 노인이 이해하기 쉬운 말로 바꿔주는 도우미입니다. "
@@ -28,8 +37,15 @@ SYSTEM_PROMPT = (
     "3. 원문의 날짜, 시간, 장소, 금액, 전화번호 등 사실 정보는 절대 바꾸지 말고 "
     "필요하면 그대로 인용하세요.\n"
     "4. 전문 용어(폭염특보, 열대야, 대상자 등)는 초등학생도 알 수 있는 말로 풀어 쓰세요.\n"
-    '5. 반드시 이 JSON 형식으로만 답하세요: {"summary": "...", "actions": ["...", "..."]}'
+    "5. 반드시 한국어로만 답하세요. 영어, 베트남어 등 다른 언어 단어를 절대 섞지 마세요.\n"
+    '6. 반드시 이 JSON 형식으로만 답하세요: {"summary": "...", "actions": ["...", "..."]}'
 )
+
+
+def _has_stray_foreign_word(text: str) -> bool:
+    return any(
+        word.lower() not in _ALLOWED_LATIN_WORDS for word in _STRAY_WORD_RE.findall(text)
+    )
 
 
 def simplify_with_groq(text: str, timeout: float = 15.0) -> dict | None:
@@ -50,7 +66,7 @@ def simplify_with_groq(text: str, timeout: float = 15.0) -> dict | None:
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": text},
                 ],
-                "temperature": 0.2,
+                "temperature": 0.1,
                 "response_format": {"type": "json_object"},
             },
             timeout=timeout,
@@ -62,6 +78,11 @@ def simplify_with_groq(text: str, timeout: float = 15.0) -> dict | None:
         actions = parsed.get("actions")
         if not summary or not isinstance(actions, list) or not actions:
             return None
-        return {"summary": str(summary), "actions": [str(a) for a in actions if a]}
+
+        summary = str(summary)
+        actions = [str(a) for a in actions if a]
+        if _has_stray_foreign_word(summary) or any(_has_stray_foreign_word(a) for a in actions):
+            return None
+        return {"summary": summary, "actions": actions}
     except Exception:
         return None
