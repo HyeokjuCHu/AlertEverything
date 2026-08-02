@@ -26,17 +26,25 @@ cd android
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-백엔드를 먼저 켜야 합니다 (리포지토리 루트 [README](../README.md) 참고):
+앱의 "분석 서버 주소" 기본값은 Render에 배포된 실서버
+(`https://modualert-backend.onrender.com`)입니다. 설치만 하면 바로 동작하고, 별도로
+백엔드를 켤 필요는 없습니다. 무료 티어라 15분간 요청이 없으면 잠들고, 다음 요청이
+오면 30초~1분 정도 걸려 다시 깨어납니다 (첫 테스트 알림/공문 분석이 느리거나 한 번
+실패하면 그냥 다시 시도하면 됩니다).
+
+로컬 백엔드로 개발/테스트하고 싶다면 홈 화면 하단 "개발자 설정"에서 서버 주소를
+`http://10.0.2.2:8000`(에뮬레이터 전용, 호스트 PC의 localhost를 가리킴)으로 바꾸고
+백엔드를 직접 켜세요:
 
 ```bash
 cd ../backend && source .venv/bin/activate
 uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
 
-앱의 "분석 서버 주소"는 기본값이 `http://10.0.2.2:8000`(에뮬레이터에서 호스트 PC의
-localhost를 가리키는 주소)입니다. 실기기로 테스트하려면 PC의 LAN IP로 바꾸고,
+실기기에서 로컬 백엔드를 쓰려면 PC의 LAN IP로 바꾸고,
 [app/src/main/res/xml/network_security_config.xml](app/src/main/res/xml/network_security_config.xml)에
-그 IP를 cleartext 허용 도메인으로 추가해야 합니다 (기본은 HTTPS만 허용).
+그 IP를 cleartext 허용 도메인으로 추가해야 합니다 (기본은 HTTPS만 허용 — Render 주소는
+HTTPS라 이 설정이 필요 없습니다).
 
 ## 알림 접근 권한 (수동/테스트용)
 

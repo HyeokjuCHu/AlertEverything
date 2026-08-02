@@ -3,14 +3,15 @@ package com.ieum.modualert
 import android.content.Context
 
 /**
- * Backend base URL: defaults to 10.0.2.2, which is the Android emulator's
- * alias for the host machine's localhost. On a real device, point this at
- * the backend's LAN IP (and add that IP to network_security_config.xml).
+ * Backend base URL: defaults to the hosted Render deployment so the app works
+ * out of the box on a real device. Point this at http://10.0.2.2:8000 (dev
+ * settings on the home screen) when testing against a local backend in the
+ * emulator instead.
  */
 object Prefs {
     private const val FILE = "modualert_prefs"
     private const val KEY_SERVER_URL = "server_url"
-    private const val DEFAULT_SERVER_URL = "http://10.0.2.2:8000"
+    private const val DEFAULT_SERVER_URL = "https://modualert-backend.onrender.com"
     private const val KEY_AUTO_READ_ALOUD = "auto_read_aloud"
 
     fun getServerUrl(context: Context): String {
