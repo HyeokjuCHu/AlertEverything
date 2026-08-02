@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: modualert-backend
+    runtime: docker
+    dockerfilePath: ./docker/backend.Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
