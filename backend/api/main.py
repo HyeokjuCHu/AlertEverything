@@ -16,7 +16,8 @@ from schemas.models import (
     ExtractedField,
     SourceRef,
 )
-from validator.fact_validator import validate_fields
+from simplifier.groq_client import simplify_with_groq
+from validator.fact_validator import check_field, validate_fields
 
 app = FastAPI(title="모두알림 API", version="0.1.0")
 
@@ -80,6 +81,18 @@ def analyze_document(document: Document) -> AnalyzeResult:
         disaster_descriptions=[m.description for m in disaster_matches] or None,
     )
 
+    # AI step (section 8.4): ask an open-weight model (Llama 3.3 via Groq) to
+    # translate the raw text directly, so wording the glossary never anticipated
+    # still gets a real explanation instead of the generic rule-based fallback.
+    # Only replaces summary/actions -- target/deadline/location/money/contact
+    # stay rule-based since those need a source paragraph pointer for "원문 근거".
+    ai_result = simplify_with_groq(full_text)
+    ai_fact_warning = None
+    if ai_result is not None:
+        summary = ai_result["summary"]
+        actions = ai_result["actions"]
+        ai_fact_warning = check_field("summary", summary + " " + " ".join(actions), full_text)
+
     validation_input: dict[str, tuple[str, str] | None] = {}
     for name, pair in (
         ("target", target),
@@ -92,6 +105,9 @@ def analyze_document(document: Document) -> AnalyzeResult:
         else:
             validation_input[name] = None
     validation = validate_fields(validation_input)
+    if ai_fact_warning is not None:
+        validation.warnings.append(ai_fact_warning)
+        validation.status = "warning"
 
     return AnalyzeResult(
         document_type=document_type,

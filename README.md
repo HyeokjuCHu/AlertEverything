@@ -36,9 +36,10 @@ PDF/이미지/텍스트로 입력받아 다음 다섯 가지 질문에 바로 �
 문서 입력 (PDF / 이미지 / 텍스트)
   -> 텍스트·구조 분석 (backend/parser, backend/ocr)
   -> 핵심 정보 추출: 대상/날짜/장소/금액/준비물/연락처 (backend/extractor)
-  -> 쉬운 한국어 + 단계별 행동지침 생성 (backend/simplifier)
-  -> 원문 대비 사실 검증 (backend/validator)
-  -> 접근성 형태로 출력: 큰 글씨 / 음성 / 다국어 (frontend)
+  -> 쉬운 한국어 + 단계별 행동지침 생성 (AI: backend/simplifier/groq_client.py,
+     GROQ_API_KEY 없으면 backend/extractor/disaster_glossary.py 규칙 기반으로 대체)
+  -> 원문 대비 사실 검증: AI가 만든 요약에 원문에 없는 숫자가 섞이면 경고 (backend/validator)
+  -> 접근성 형태로 출력: 큰 글씨 / 음성 / 다국어 (frontend, android)
 ```
 
 ## 리포지토리 구조
@@ -67,8 +68,12 @@ Render에 실서버가 떠 있습니다: https://modualert-backend.onrender.com 
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn api.main:app --reload --port 8000
+uvicorn api.main:app --reload --port 8000 --env-file .env
 ```
+
+AI로 실시간 번역하려면 `backend/.env`에 `GROQ_API_KEY=...`를 넣으세요
+([console.groq.com](https://console.groq.com)에서 무료 발급, git에는 커밋되지 않습니다).
+키가 없으면 자동으로 규칙 기반 용어집으로 대체되어 동작합니다 (fail-safe).
 
 ### 프론트엔드
 
@@ -103,15 +108,17 @@ docker compose -f docker/docker-compose.yml up --build
 | 백엔드 | FastAPI (Python) |
 | PDF 분석 | PyMuPDF, pdfplumber |
 | OCR | EasyOCR (교체 가능) |
-| AI 모델 | 오픈웨이트 모델 (Ollama 등으로 로컬 실행, 대회 규정상 가중치 공개 모델만 사용) |
+| AI 모델 | Llama 3.3 70B (오픈웨이트, Groq 무료 API로 실시간 추론). 키가 없으면 규칙 기반 용어집으로 자동 대체 |
 | 데이터 저장 | SQLite (개발) |
 | 배포 | Docker |
 
 ## 대회 규정 관련 참고
 
-이 프로젝트에 적용되는 AI 모델은 가중치가 공개된 오픈웨이트 모델만 사용하며,
-외부 상용 API 호출만으로 동작하는 구조를 지양합니다. 직접 작성한 코드는
-[Apache License 2.0](LICENSE)을 적용합니다.
+이 프로젝트에 적용되는 AI 모델(Llama 3.3)은 가중치가 공개된 오픈웨이트 모델입니다.
+추론은 Groq의 무료 API로 실행하지만(자체 GPU 호스팅과 동일하게 모델 자체가
+오픈웨이트), 상용 폐쇄형 모델(GPT/Claude/Gemini 등)은 사용하지 않습니다. AI 없이도
+규칙 기반 용어집만으로 핵심 기능이 동작하도록 fail-safe로 설계했습니다. 직접 작성한
+코드는 [Apache License 2.0](LICENSE)을 적용합니다.
 
 ## 기획 배경
 
